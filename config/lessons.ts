@@ -18,7 +18,7 @@ export interface Lesson {
 
 export const LESSONS: Lesson[] = [
   { title: "Базові знання", youtube: "https://youtu.be/UN186Ukufo4" },
-  { title: "Урок 2", youtube: "" },
+  { title: "Вступ в Тікток", youtube: "https://youtu.be/ufbx_zSYdNs" },
   { title: "Урок 3", youtube: "" },
   { title: "Урок 4", youtube: "" },
   { title: "Урок 5", youtube: "" },

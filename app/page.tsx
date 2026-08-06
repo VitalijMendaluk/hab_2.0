@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Map, Video, BookOpen, Camera, MessageCircle, FolderOpen, Presentation, Sparkles, CheckSquare, Flame, AlertTriangle } from "lucide-react";
+import { Map, Video, BookOpen, Camera, MessageCircle, FolderOpen, Presentation, Sparkles, CheckSquare, Flame, AlertTriangle, ChevronDown } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
 import Header from "@/components/Header";
 import StepCard from "@/components/StepCard";
 import LessonAccordion from "@/components/LessonAccordion";
@@ -106,6 +107,7 @@ export default function Home() {
   const [openLesson, setOpenLesson] = useState<number | null>(null);
   const [watchedAds, setWatchedAds] = useState<boolean[]>(Array(ADS_LESSONS.length).fill(false));
   const [openAds, setOpenAds] = useState<number | null>(null);
+  const [adsSectionOpen, setAdsSectionOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -192,7 +194,7 @@ export default function Home() {
             <div className="flex items-center gap-3">
               <div className="w-1 h-8 rounded-full" style={{ background: "linear-gradient(180deg, #7C3AED, #EC4899)" }} />
               <div>
-                <h2 className="text-2xl font-bold text-white">Відеоуроки</h2>
+                <h2 className="text-2xl font-bold text-white">Відеоуроки TikTok на максимум</h2>
                 <p className="text-gray-400 text-sm">Переглянуто {lessonsWatched} з {LESSONS.length} уроків</p>
               </div>
             </div>
@@ -227,51 +229,69 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Ads Lessons (Facebook / Instagram) ── */}
+        {/* ── Ads Lessons (Facebook / Instagram) — collapsible ── */}
         <section>
-          <motion.div
+          <motion.button
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="flex items-center justify-between mb-6"
+            onClick={() => setAdsSectionOpen((v) => !v)}
+            className="w-full flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 hover:border-purple-500/40 transition-colors p-5 text-left"
           >
             <div className="flex items-center gap-3">
               <div className="w-1 h-8 rounded-full" style={{ background: "linear-gradient(180deg, #EC4899, #7C3AED)" }} />
               <div>
-                <h2 className="text-2xl font-bold text-white">Реклама у Facebook та Instagram</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-white">Реклама у Facebook та Instagram</h2>
                 <p className="text-gray-400 text-sm">Переглянуто {adsWatched} з {ADS_LESSONS.length} уроків</p>
               </div>
             </div>
 
-            <div className="hidden sm:flex items-center gap-2">
-              <div className="w-32 h-1.5 bg-white/10 rounded-full overflow-hidden">
-                <motion.div
-                  className="h-full rounded-full"
-                  style={{ background: "linear-gradient(90deg, #EC4899, #7C3AED)" }}
-                  animate={{ width: `${(adsWatched / ADS_LESSONS.length) * 100}%` }}
-                  transition={{ duration: 0.5 }}
-                />
+            <div className="flex items-center gap-4 shrink-0">
+              <div className="hidden sm:flex items-center gap-2">
+                <div className="w-28 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full rounded-full"
+                    style={{ background: "linear-gradient(90deg, #EC4899, #7C3AED)" }}
+                    animate={{ width: `${(adsWatched / ADS_LESSONS.length) * 100}%` }}
+                    transition={{ duration: 0.5 }}
+                  />
+                </div>
+                <span className="text-pink-400 text-sm font-semibold">
+                  {Math.round((adsWatched / ADS_LESSONS.length) * 100)}%
+                </span>
               </div>
-              <span className="text-pink-400 text-sm font-semibold">
-                {Math.round((adsWatched / ADS_LESSONS.length) * 100)}%
-              </span>
-            </div>
-          </motion.div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {ADS_LESSONS.map((lesson, i) => (
-              <LessonAccordion
-                key={i}
-                index={i}
-                lesson={lesson}
-                watched={watchedAds[i]}
-                open={openAds === i}
-                onOpen={() => openAdsHandler(i)}
-                onToggleWatched={() => setAdsWatched(i, !watchedAds[i])}
+              <ChevronDown
+                className={`w-6 h-6 text-purple-400 transition-transform duration-300 ${adsSectionOpen ? "rotate-180" : ""}`}
               />
-            ))}
-          </div>
+            </div>
+          </motion.button>
+
+          <AnimatePresence initial={false}>
+            {adsSectionOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+                className="overflow-hidden"
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 pt-4">
+                  {ADS_LESSONS.map((lesson, i) => (
+                    <LessonAccordion
+                      key={i}
+                      index={i}
+                      lesson={lesson}
+                      watched={watchedAds[i]}
+                      open={openAds === i}
+                      onOpen={() => openAdsHandler(i)}
+                      onToggleWatched={() => setAdsWatched(i, !watchedAds[i])}
+                    />
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
 
         {/* ── Bonuses ── */}
