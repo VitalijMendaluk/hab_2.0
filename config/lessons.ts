@@ -43,28 +43,23 @@ export const LESSONS: Lesson[] = [
   { title: "Продажі в Тікток Ч.3", youtube: "https://youtu.be/u5jEtzRIhug" },
 ];
 
-// Уроки блоку "Реклама у Facebook та Instagram" (~20 уроків).
+// Уроки блоку "Реклама у Facebook та Instagram".
 export const ADS_LESSONS: Lesson[] = [
-  { title: "Урок 1", youtube: "" },
-  { title: "Урок 2", youtube: "" },
-  { title: "Урок 3", youtube: "" },
-  { title: "Урок 4", youtube: "" },
-  { title: "Урок 5", youtube: "" },
-  { title: "Урок 6", youtube: "" },
-  { title: "Урок 7", youtube: "" },
-  { title: "Урок 8", youtube: "" },
-  { title: "Урок 9", youtube: "" },
-  { title: "Урок 10", youtube: "" },
-  { title: "Урок 11", youtube: "" },
-  { title: "Урок 12", youtube: "" },
-  { title: "Урок 13", youtube: "" },
-  { title: "Урок 14", youtube: "" },
-  { title: "Урок 15", youtube: "" },
-  { title: "Урок 16", youtube: "" },
-  { title: "Урок 17", youtube: "" },
-  { title: "Урок 18", youtube: "" },
-  { title: "Урок 19", youtube: "" },
-  { title: "Урок 20", youtube: "" },
+  { title: "Упаковка та оформлення аккаунту", youtube: "https://youtu.be/8bSIuM_u8_s" },
+  { title: "Контент-план", youtube: "https://youtu.be/XGPQJYdh0CY" },
+  { title: "Основи копірайтингу", youtube: "https://youtu.be/rJT1DxyT8_Q" },
+  { title: "Аналітика рекламної компанії", youtube: "https://youtu.be/agA9fMoaUII" },
+  { title: "Підготовка до запуску", youtube: "https://youtu.be/oEK9gb2f11A" },
+  { title: "Структура рекламного кабінету", youtube: "https://youtu.be/x0917NBBSlI" },
+  { title: "Цілі рекламних кампаній", youtube: "https://youtu.be/s2GHZTG_2Hc" },
+  { title: "Детальний розбір запуску реклами", youtube: "https://youtu.be/v-1A8ALpVHA" },
+  { title: "ADS Manager", youtube: "https://youtu.be/wVr0bE55-a0" },
+  { title: "Створення пікселя", youtube: "https://youtu.be/kZ_PLmsFfiY" },
+  { title: "Конверсії", youtube: "https://youtu.be/gWuwyL1e-S4" },
+  { title: "Види аудиторії", youtube: "https://youtu.be/NGntfALo3H4" },
+  { title: "Запуск рекламної кампанії", youtube: "https://youtu.be/0-v7lNS1TxA" },
+  { title: "Реклама на ціль повідомлення", youtube: "https://youtu.be/PICs3aVmDWQ" },
+  { title: "Реклама на ціль трафік", youtube: "https://youtu.be/6zA8rL8APPc" },
 ];
 
 // Витягує 11-символьний ID відео з будь-якого формату YouTube-посилання.
