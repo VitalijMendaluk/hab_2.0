@@ -1,60 +1,54 @@
 # TikTok на максимум — Командний центр учня
 
+## Пароль для входу на сайт
+
+Сайт закритий паролем. Пароль зберігається у змінній оточення `SITE_PASSWORD`.
+
+**Локально:** файл `.env.local` → рядок `SITE_PASSWORD=tiktok2026` (зміни на свій).
+
+**На Vercel:** Settings → Environment Variables → додай `SITE_PASSWORD` зі своїм значенням → Redeploy.
+
+Щоб **змінити пароль** (наприклад, якщо старий «злили»): зміни значення `SITE_PASSWORD` на Vercel і зроби Redeploy. Усі, хто був залогінений старим паролем, автоматично вилетять і мусять увійти новим.
+
+Вхід тримається **7 днів** — клієнт вводить пароль один раз і тиждень заходить без повторного вводу.
+
 ## Як замінити посилання
 
-Всі посилання зберігаються в одному файлі: `config/links.ts`
+- **Бонуси та додаткові матеріали:** `config/links.ts`
+- **Відеоуроки (2 блоки):** `config/lessons.ts` — масиви `LESSONS` (TikTok, 24 уроки) і `ADS_LESSONS` (реклама FB/IG, 20 уроків).
 
-Відкрий файл і заміни значення:
-```ts
-STEP_1_ROADMAP: "https://твоє-посилання.com",
-STEP_5_SALES_SCRIPTS: "https://...",
-GOOGLE_DRIVE: "https://drive.google.com/...",
-LESSON_1: "https://...",
-// і так далі
-```
+Для уроку встав `title` (назва) і `youtube` (посилання YouTube або лише ID). Обкладинка підтягнеться сама. Порожній `youtube: ""` → урок показується як «Скоро».
+
+> Поради щодо відео: заливай на YouTube як **Unlisted** («Доступ за посиланням»). Плеєр вбудований через `youtube-nocookie.com` — прибрано сітку схожих відео та логотип.
 
 ## Деплой на Vercel
 
-1. Встанови залежності:
-```bash
-npm install
-```
-
-2. Перевір локально:
-```bash
-npm run dev
-```
-
-3. Задеплой через Vercel CLI:
-```bash
-npx vercel
-```
-
-Або:
-- Запушь репозиторій на GitHub
-- Зайди на [vercel.com](https://vercel.com) → Import Project
-- Вибери репо → Deploy
+1. `npm install`
+2. `npm run dev` — перевірка локально
+3. Пуш на GitHub → [vercel.com](https://vercel.com) → Import Project → **додай `SITE_PASSWORD`** → Deploy
 
 ## Структура проекту
 
 ```
+├── middleware.ts        # Захист паролем (редірект на /login)
 ├── app/
-│   ├── layout.tsx       # Мета-теги, шрифти
-│   ├── page.tsx         # Головна сторінка
-│   └── globals.css      # Глобальні стилі
+│   ├── page.tsx         # Головна (уроки, бонуси, матеріали)
+│   ├── login/page.tsx   # Сторінка входу
+│   ├── api/login/route.ts # Перевірка пароля + cookie на 7 днів
+│   ├── layout.tsx
+│   └── globals.css
 ├── components/
-│   ├── Header.tsx       # Хедер з прогрес-баром
-│   ├── StepCard.tsx     # Картки 5 кроків
-│   └── LessonCard.tsx   # Картки уроків
+│   ├── Header.tsx          # Хедер з прогрес-баром
+│   ├── StepCard.tsx        # Картки бонусів
+│   └── LessonAccordion.tsx # Урок з вбудованим відео
 ├── config/
-│   └── links.ts         # ← ВСІ ПОСИЛАННЯ ТУТ
-└── README.md
+│   ├── links.ts         # Посилання бонусів і матеріалів
+│   └── lessons.ts       # Відеоуроки (2 блоки)
+└── .env.local           # SITE_PASSWORD (не потрапляє в git)
 ```
 
 ## Технології
 
-- Next.js 14 (App Router)
-- Tailwind CSS
-- Framer Motion (анімації)
-- Lucide React (іконки)
-- localStorage (збереження прогресу)
+- Next.js 14 (App Router) + middleware для захисту паролем
+- Tailwind CSS, Framer Motion, Lucide React
+- localStorage — прогрес переглянутих уроків/бонусів (у кожного клієнта свій)
