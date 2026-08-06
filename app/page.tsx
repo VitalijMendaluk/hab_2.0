@@ -7,7 +7,7 @@ import Header from "@/components/Header";
 import StepCard from "@/components/StepCard";
 import LessonAccordion from "@/components/LessonAccordion";
 import { LINKS } from "@/config/links";
-import { LESSONS } from "@/config/lessons";
+import { LESSONS, ADS_LESSONS } from "@/config/lessons";
 
 const EXTRA_MATERIALS = [
   { title: "Базові знання", link: LINKS.EXTRA_1_BASE },
@@ -104,6 +104,8 @@ export default function Home() {
   const [completedBonuses, setCompletedBonuses] = useState<boolean[]>(Array(10).fill(false));
   const [watchedLessons, setWatchedLessons] = useState<boolean[]>(Array(LESSONS.length).fill(false));
   const [openLesson, setOpenLesson] = useState<number | null>(null);
+  const [watchedAds, setWatchedAds] = useState<boolean[]>(Array(ADS_LESSONS.length).fill(false));
+  const [openAds, setOpenAds] = useState<number | null>(null);
 
   useEffect(() => {
     try {
@@ -114,6 +116,13 @@ export default function Home() {
         const parsed = JSON.parse(savedLessons);
         if (Array.isArray(parsed) && parsed.length === LESSONS.length) {
           setWatchedLessons(parsed);
+        }
+      }
+      const savedAds = localStorage.getItem("hub_ads_lessons");
+      if (savedAds) {
+        const parsed = JSON.parse(savedAds);
+        if (Array.isArray(parsed) && parsed.length === ADS_LESSONS.length) {
+          setWatchedAds(parsed);
         }
       }
     } catch {}
@@ -143,16 +152,31 @@ export default function Home() {
     if (!watchedLessons[i]) setLessonWatched(i, true);
   };
 
+  const setAdsWatched = (i: number, value: boolean) => {
+    setWatchedAds((prev) => {
+      const next = [...prev];
+      next[i] = value;
+      localStorage.setItem("hub_ads_lessons", JSON.stringify(next));
+      return next;
+    });
+  };
+
+  const openAdsHandler = (i: number) => {
+    setOpenAds((cur) => (cur === i ? null : i));
+    if (!watchedAds[i]) setAdsWatched(i, true);
+  };
+
   const bonusesCompleted = completedBonuses.filter(Boolean).length;
   const lessonsWatched = watchedLessons.filter(Boolean).length;
+  const adsWatched = watchedAds.filter(Boolean).length;
 
   return (
     <main className="min-h-screen" style={{ background: "#0A0A0A" }}>
       <Header
         bonusesCompleted={bonusesCompleted}
         bonusesTotal={10}
-        lessonsWatched={lessonsWatched}
-        lessonsTotal={LESSONS.length}
+        lessonsWatched={lessonsWatched + adsWatched}
+        lessonsTotal={LESSONS.length + ADS_LESSONS.length}
       />
 
       <div className="max-w-6xl mx-auto px-4 pb-20 space-y-16">
@@ -198,6 +222,53 @@ export default function Home() {
                 open={openLesson === i}
                 onOpen={() => openLessonHandler(i)}
                 onToggleWatched={() => setLessonWatched(i, !watchedLessons[i])}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* ── Ads Lessons (Facebook / Instagram) ── */}
+        <section>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="flex items-center justify-between mb-6"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-1 h-8 rounded-full" style={{ background: "linear-gradient(180deg, #EC4899, #7C3AED)" }} />
+              <div>
+                <h2 className="text-2xl font-bold text-white">Реклама у Facebook та Instagram</h2>
+                <p className="text-gray-400 text-sm">Переглянуто {adsWatched} з {ADS_LESSONS.length} уроків</p>
+              </div>
+            </div>
+
+            <div className="hidden sm:flex items-center gap-2">
+              <div className="w-32 h-1.5 bg-white/10 rounded-full overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{ background: "linear-gradient(90deg, #EC4899, #7C3AED)" }}
+                  animate={{ width: `${(adsWatched / ADS_LESSONS.length) * 100}%` }}
+                  transition={{ duration: 0.5 }}
+                />
+              </div>
+              <span className="text-pink-400 text-sm font-semibold">
+                {Math.round((adsWatched / ADS_LESSONS.length) * 100)}%
+              </span>
+            </div>
+          </motion.div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            {ADS_LESSONS.map((lesson, i) => (
+              <LessonAccordion
+                key={i}
+                index={i}
+                lesson={lesson}
+                watched={watchedAds[i]}
+                open={openAds === i}
+                onOpen={() => openAdsHandler(i)}
+                onToggleWatched={() => setAdsWatched(i, !watchedAds[i])}
               />
             ))}
           </div>
