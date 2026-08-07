@@ -11,6 +11,7 @@ interface LessonAccordionProps {
   open: boolean;
   onOpen: () => void;
   onToggleWatched: () => void;
+  locked?: boolean;
 }
 
 export default function LessonAccordion({
@@ -20,9 +21,11 @@ export default function LessonAccordion({
   open,
   onOpen,
   onToggleWatched,
+  locked = false,
 }: LessonAccordionProps) {
   const videoId = getYouTubeId(lesson.youtube);
-  const isReady = !!videoId;
+  const hasVideo = !!videoId;
+  const interactive = hasVideo && !locked;
 
   return (
     <motion.div
@@ -31,22 +34,29 @@ export default function LessonAccordion({
       viewport={{ once: true }}
       transition={{ duration: 0.3, delay: Math.min(index, 8) * 0.04 }}
       className={`rounded-2xl border overflow-hidden transition-all duration-300 ${
-        watched
+        locked
+          ? "border-white/10 bg-white/[0.03]"
+          : watched
           ? "border-purple-500/50 bg-purple-500/5"
           : "border-white/10 bg-white/5 hover:border-purple-500/30"
       }`}
     >
       {/* Header row */}
       <button
-        onClick={isReady ? onOpen : undefined}
-        disabled={!isReady}
+        onClick={interactive ? onOpen : undefined}
+        disabled={!interactive}
         className={`w-full flex items-center gap-4 p-3 text-left ${
-          isReady ? "cursor-pointer" : "cursor-not-allowed"
+          interactive ? "cursor-pointer" : "cursor-not-allowed"
         }`}
       >
         {/* Thumbnail */}
         <div className="relative shrink-0 w-28 h-16 rounded-lg overflow-hidden bg-black/40">
-          {isReady ? (
+          {locked ? (
+            <div className="w-full h-full flex items-center justify-center"
+              style={{ background: "linear-gradient(135deg, #7C3AED22, #EC489922)" }}>
+              <Lock className="w-5 h-5 text-purple-300/70" />
+            </div>
+          ) : hasVideo ? (
             <>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -74,47 +84,56 @@ export default function LessonAccordion({
           <span className="text-xs font-semibold text-purple-400 uppercase tracking-widest">
             Урок {index + 1}
           </span>
-          <p className={`font-semibold text-sm leading-snug mt-0.5 ${watched ? "text-gray-400" : "text-white"}`}>
+          <p className={`font-semibold text-sm leading-snug mt-0.5 ${locked || watched ? "text-gray-400" : "text-white"}`}>
             {lesson.title}
           </p>
-          {!isReady && <p className="text-xs text-gray-500 mt-0.5">Скоро</p>}
-        </div>
-
-        {/* Watched toggle */}
-        <div
-          role="button"
-          tabIndex={0}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleWatched();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.stopPropagation();
-              onToggleWatched();
-            }
-          }}
-          className="shrink-0 transition-transform hover:scale-110 focus:outline-none"
-          title={watched ? "Позначити як непереглянуте" : "Позначити як переглянуте"}
-        >
-          {watched ? (
-            <CheckCircle2 className="w-6 h-6 text-purple-400" />
+          {locked ? (
+            <p className="text-xs text-purple-300/70 mt-0.5">🔒 Відкриється з повним доступом</p>
           ) : (
-            <div className="w-6 h-6 rounded-full border-2 border-white/20 hover:border-purple-400 transition-colors" />
+            !hasVideo && <p className="text-xs text-gray-500 mt-0.5">Скоро</p>
           )}
         </div>
 
-        {/* Chevron */}
-        {isReady && (
-          <ChevronDown
-            className={`shrink-0 w-5 h-5 text-gray-400 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
-          />
+        {/* Right side: lock / toggle + chevron */}
+        {locked ? (
+          <Lock className="shrink-0 w-5 h-5 text-purple-300/60" />
+        ) : (
+          <>
+            <div
+              role="button"
+              tabIndex={0}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleWatched();
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.stopPropagation();
+                  onToggleWatched();
+                }
+              }}
+              className="shrink-0 transition-transform hover:scale-110 focus:outline-none"
+              title={watched ? "Позначити як непереглянуте" : "Позначити як переглянуте"}
+            >
+              {watched ? (
+                <CheckCircle2 className="w-6 h-6 text-purple-400" />
+              ) : (
+                <div className="w-6 h-6 rounded-full border-2 border-white/20 hover:border-purple-400 transition-colors" />
+              )}
+            </div>
+
+            {hasVideo && (
+              <ChevronDown
+                className={`shrink-0 w-5 h-5 text-gray-400 transition-transform duration-300 ${open ? "rotate-180" : ""}`}
+              />
+            )}
+          </>
         )}
       </button>
 
       {/* Accordion body: video */}
       <AnimatePresence initial={false}>
-        {open && isReady && (
+        {open && interactive && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}

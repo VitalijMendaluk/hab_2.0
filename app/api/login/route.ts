@@ -1,8 +1,16 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 
-const FALLBACK_PASSWORD = "tiktok2026";
+const FALLBACK_FULL = "tiktok2026";
+const FALLBACK_TRIAL = "tiktoktrial";
 const SEVEN_DAYS = 60 * 60 * 24 * 7; // у секундах
+
+function fullPassword(): string {
+  return process.env.SITE_PASSWORD_FULL || process.env.SITE_PASSWORD || FALLBACK_FULL;
+}
+function trialPassword(): string {
+  return process.env.SITE_PASSWORD_TRIAL || FALLBACK_TRIAL;
+}
 
 export async function POST(req: Request) {
   let password = "";
@@ -13,15 +21,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
 
-  const expected = process.env.SITE_PASSWORD || FALLBACK_PASSWORD;
+  const full = fullPassword();
+  const trial = trialPassword();
 
-  if (password !== expected) {
+  let tier: "full" | "trial" | null = null;
+  let matched = "";
+  if (password === full) {
+    tier = "full";
+    matched = full;
+  } else if (password === trial) {
+    tier = "trial";
+    matched = trial;
+  }
+
+  if (!tier) {
     return NextResponse.json({ ok: false }, { status: 401 });
   }
 
-  const hash = crypto.createHash("sha256").update(expected).digest("hex");
+  const hash = crypto.createHash("sha256").update(matched).digest("hex");
 
-  const res = NextResponse.json({ ok: true });
+  const res = NextResponse.json({ ok: true, tier });
   res.cookies.set("hub_auth", hash, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

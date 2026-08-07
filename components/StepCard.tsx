@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { LucideIcon, CheckCircle2 } from "lucide-react";
+import { LucideIcon, CheckCircle2, Lock } from "lucide-react";
 
 interface StepCardProps {
   index: number;
@@ -13,6 +13,7 @@ interface StepCardProps {
   completed: boolean;
   onToggle: () => void;
   price?: string;
+  locked?: boolean;
 }
 
 export default function StepCard({
@@ -25,6 +26,7 @@ export default function StepCard({
   completed,
   onToggle,
   price,
+  locked = false,
 }: StepCardProps) {
   const isPlaceholder = link === "PLACEHOLDER";
 
@@ -34,27 +36,33 @@ export default function StepCard({
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: index * 0.06 }}
       className={`relative flex flex-col rounded-2xl p-5 border transition-all duration-300 ${
-        completed
+        locked
+          ? "border-white/10 bg-white/[0.03]"
+          : completed
           ? "opacity-60 border-purple-500/60 bg-purple-500/5"
           : "border-white/10 bg-white/5 hover:border-purple-500/40"
       }`}
     >
-      {/* Top row: label + checkbox */}
+      {/* Top row: label + checkbox/lock */}
       <div className="flex items-center justify-between mb-4">
         <span className="text-xs font-semibold text-purple-400 uppercase tracking-widest">
           {stepLabel}
         </span>
-        <button
-          onClick={onToggle}
-          className="transition-transform hover:scale-110 focus:outline-none"
-          title={completed ? "Позначити як невиконане" : "Позначити як виконане"}
-        >
-          {completed ? (
-            <CheckCircle2 className="w-6 h-6 text-purple-400" />
-          ) : (
-            <div className="w-6 h-6 rounded-full border-2 border-white/20 hover:border-purple-400 transition-colors" />
-          )}
-        </button>
+        {locked ? (
+          <Lock className="w-5 h-5 text-purple-300/60" />
+        ) : (
+          <button
+            onClick={onToggle}
+            className="transition-transform hover:scale-110 focus:outline-none"
+            title={completed ? "Позначити як невиконане" : "Позначити як виконане"}
+          >
+            {completed ? (
+              <CheckCircle2 className="w-6 h-6 text-purple-400" />
+            ) : (
+              <div className="w-6 h-6 rounded-full border-2 border-white/20 hover:border-purple-400 transition-colors" />
+            )}
+          </button>
+        )}
       </div>
 
       {/* Icon */}
@@ -73,9 +81,9 @@ export default function StepCard({
 
       {/* Price + button — always at bottom */}
       <div className="mt-5 space-y-3">
-        {/* Price row — always rendered to keep alignment; hidden if no price */}
+        {/* Price row — always rendered to keep alignment; hidden if locked/no price */}
         <div className="h-6 flex items-center gap-2">
-          {price && (
+          {!locked && price && (
             <>
               <span className="text-gray-500 line-through text-sm font-medium">{price}</span>
               <span
@@ -89,7 +97,14 @@ export default function StepCard({
         </div>
 
         {/* Button */}
-        {isPlaceholder ? (
+        {locked ? (
+          <span
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm cursor-not-allowed text-purple-200 border border-purple-500/30 bg-purple-500/10"
+          >
+            <Lock className="w-4 h-4" />
+            Повний доступ
+          </span>
+        ) : isPlaceholder ? (
           <span
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm cursor-not-allowed opacity-50"
             style={{ background: "linear-gradient(135deg, #3B3B3B, #555)" }}
@@ -114,7 +129,7 @@ export default function StepCard({
         )}
       </div>
 
-      {completed && (
+      {completed && !locked && (
         <div className="absolute inset-0 rounded-2xl pointer-events-none border-2 border-purple-500/40" />
       )}
     </motion.div>

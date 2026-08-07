@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-// Пароль береться зі змінної оточення SITE_PASSWORD (задається на Vercel).
-// Якщо змінна не задана — використовується запасний пароль нижче.
-const FALLBACK_PASSWORD = "tiktok2026";
+// Два паролі беруться зі змінних оточення (задаються на Vercel):
+//   SITE_PASSWORD_FULL  — повний доступ (для тих, хто оплатив повністю)
+//   SITE_PASSWORD_TRIAL — бронювання (обмежений доступ)
+// SITE_PASSWORD (старий) підтримується як синонім повного пароля.
+const FALLBACK_FULL = "tiktok2026";
+const FALLBACK_TRIAL = "tiktoktrial";
+
+function fullPassword(): string {
+  return process.env.SITE_PASSWORD_FULL || process.env.SITE_PASSWORD || FALLBACK_FULL;
+}
+function trialPassword(): string {
+  return process.env.SITE_PASSWORD_TRIAL || FALLBACK_TRIAL;
+}
 
 // SHA-256 у форматі hex (працює на Edge через Web Crypto).
 async function sha256(text: string): Promise<string> {
@@ -15,11 +25,14 @@ async function sha256(text: string): Promise<string> {
 }
 
 export async function middleware(req: NextRequest) {
-  const password = process.env.SITE_PASSWORD || FALLBACK_PASSWORD;
-  const expected = await sha256(password);
+  const [fullHash, trialHash] = await Promise.all([
+    sha256(fullPassword()),
+    sha256(trialPassword()),
+  ]);
   const cookie = req.cookies.get("hub_auth")?.value;
 
-  if (cookie === expected) {
+  // Пускаємо, якщо cookie збігається з будь-яким із двох паролів.
+  if (cookie && (cookie === fullHash || cookie === trialHash)) {
     return NextResponse.next();
   }
 
@@ -27,7 +40,7 @@ export async function middleware(req: NextRequest) {
   return NextResponse.redirect(loginUrl);
 }
 
-// Захищаємо всі сторінки, окрім самого входу, API входу та статики.
+// Захищаємо всі сторінки, окрім входу, API входу та статики.
 export const config = {
-  matcher: ["/((?!login|api/login|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!login|api/login|api/logout|_next/static|_next/image|favicon.ico).*)"],
 };
