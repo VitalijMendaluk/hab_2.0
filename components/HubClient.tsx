@@ -116,6 +116,11 @@ export default function HubClient({ tier }: { tier: Tier }) {
             <Lock className="w-3 h-3" />
             Демо-доступ
           </span>
+        ) : tier === "half" ? (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-amber-300 border border-amber-500/30 bg-amber-500/10">
+            <Lock className="w-3 h-3" />
+            Доступ 50%
+          </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium text-green-300 border border-green-500/30 bg-green-500/10">
             Повний доступ
