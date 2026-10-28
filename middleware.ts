@@ -6,10 +6,14 @@ import type { NextRequest } from "next/server";
 //   SITE_PASSWORD_TRIAL — бронювання (обмежений доступ)
 // SITE_PASSWORD (старий) підтримується як синонім повного пароля.
 const FALLBACK_FULL = "tiktok2026";
+const FALLBACK_HALF = "tiktok50";
 const FALLBACK_TRIAL = "tiktoktrial";
 
 function fullPassword(): string {
   return process.env.SITE_PASSWORD_FULL || process.env.SITE_PASSWORD || FALLBACK_FULL;
+}
+function halfPassword(): string {
+  return process.env.SITE_PASSWORD_HALF || FALLBACK_HALF;
 }
 function trialPassword(): string {
   return process.env.SITE_PASSWORD_TRIAL || FALLBACK_TRIAL;
@@ -25,14 +29,15 @@ async function sha256(text: string): Promise<string> {
 }
 
 export async function middleware(req: NextRequest) {
-  const [fullHash, trialHash] = await Promise.all([
+  const [fullHash, halfHash, trialHash] = await Promise.all([
     sha256(fullPassword()),
+    sha256(halfPassword()),
     sha256(trialPassword()),
   ]);
   const cookie = req.cookies.get("hub_auth")?.value;
 
-  // Пускаємо, якщо cookie збігається з будь-яким із двох паролів.
-  if (cookie && (cookie === fullHash || cookie === trialHash)) {
+  // Пускаємо, якщо cookie збігається з будь-яким із трьох паролів.
+  if (cookie && (cookie === fullHash || cookie === halfHash || cookie === trialHash)) {
     return NextResponse.next();
   }
 

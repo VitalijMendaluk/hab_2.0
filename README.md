@@ -1,19 +1,20 @@
 # TikTok на максимум — Командний центр учня
 
-## Два паролі (два рівні доступу)
+## Три паролі (три рівні доступу)
 
-Сайт закритий і має **два паролі**:
+Сайт закритий і має **три паролі**:
 
 | Змінна | Рівень | Що відкрито |
 |--------|--------|-------------|
 | `SITE_PASSWORD_FULL`  | Повний доступ | Усе |
+| `SITE_PASSWORD_HALF`  | 50% оплати | 12 уроків TikTok, 8 уроків реклами, бонуси 1–5 + 9,10 |
 | `SITE_PASSWORD_TRIAL` | Бронювання (демо) | Перші 6 уроків TikTok + бонуси «ТОП 30 гачків» і «Топ 10 помилок» |
 
-`SITE_PASSWORD` (старий) продовжує працювати як синонім повного пароля.
+Рівні вкладені: бронювання ⊂ 50% ⊂ повний. `SITE_PASSWORD` (старий) = синонім повного пароля.
 
-**Локально:** файл `.env.local` — рядки `SITE_PASSWORD_FULL=...` і `SITE_PASSWORD_TRIAL=...`
+**Локально:** файл `.env.local` — рядки `SITE_PASSWORD_FULL=...`, `SITE_PASSWORD_HALF=...`, `SITE_PASSWORD_TRIAL=...`
 
-**На Vercel:** Settings → Environment Variables → додай `SITE_PASSWORD_FULL` і `SITE_PASSWORD_TRIAL` → Redeploy.
+**На Vercel:** Settings → Environment Variables → додай `SITE_PASSWORD_FULL`, `SITE_PASSWORD_HALF`, `SITE_PASSWORD_TRIAL` → Redeploy.
 
 **Як клієнт переходить на повний доступ:** після доплати даєш йому повний пароль. Він на сайті тисне **«Ввести новий пароль»** (кнопка вгорі справа), вводить його — і все розблоковується без виходу.
 
