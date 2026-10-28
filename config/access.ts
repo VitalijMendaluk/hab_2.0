@@ -28,11 +28,12 @@ const ACCESS: Record<Tier, AccessRule> = {
     openBonusIndexes: [8, 9],
     extraMaterialsOpen: false,
   },
-  // 50% оплати: половина TikTok (12), половина реклами (8), бонуси 1–5 + 9,10.
+  // 50% оплати: половина TikTok (12), половина реклами (8),
+  // бонуси 1–4 + 9,10 (Скрипт продажів закритий — у парі з закритими уроками продажів).
   half: {
     tiktokLessonsOpen: 12,
     adsLessonsOpen: 8,
-    openBonusIndexes: [0, 1, 2, 3, 4, 8, 9],
+    openBonusIndexes: [0, 1, 2, 3, 8, 9],
     extraMaterialsOpen: false,
   },
   // Повний доступ: усе (параметри нижче ігноруються, бо full відкриває все).
