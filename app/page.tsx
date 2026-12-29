@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 const FALLBACK_FULL = "tiktok2026";
 const FALLBACK_HALF = "tiktok50";
 const FALLBACK_TRIAL = "tiktoktrial";
+const FALLBACK_LAUNCH = "zapusk2027";
 
 function sha256(text: string): string {
   return crypto.createHash("sha256").update(text).digest("hex");
@@ -20,6 +21,8 @@ function getTier(): Tier {
   const full = process.env.SITE_PASSWORD_FULL || process.env.SITE_PASSWORD || FALLBACK_FULL;
   const half = process.env.SITE_PASSWORD_HALF || FALLBACK_HALF;
   const trial = process.env.SITE_PASSWORD_TRIAL || FALLBACK_TRIAL;
+  const launch = process.env.SITE_PASSWORD_LAUNCH || FALLBACK_LAUNCH;
+  if (cookie && cookie === sha256(launch)) return "launch";
   if (cookie && cookie === sha256(full)) return "full";
   if (cookie && cookie === sha256(half)) return "half";
   if (cookie && cookie === sha256(trial)) return "trial";

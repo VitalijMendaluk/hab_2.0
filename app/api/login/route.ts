@@ -4,6 +4,7 @@ import crypto from "crypto";
 const FALLBACK_FULL = "tiktok2026";
 const FALLBACK_HALF = "tiktok50";
 const FALLBACK_TRIAL = "tiktoktrial";
+const FALLBACK_LAUNCH = "zapusk2027";
 const SEVEN_DAYS = 60 * 60 * 24 * 7; // у секундах
 
 function fullPassword(): string {
@@ -14,6 +15,9 @@ function halfPassword(): string {
 }
 function trialPassword(): string {
   return process.env.SITE_PASSWORD_TRIAL || FALLBACK_TRIAL;
+}
+function launchPassword(): string {
+  return process.env.SITE_PASSWORD_LAUNCH || FALLBACK_LAUNCH;
 }
 
 export async function POST(req: Request) {
@@ -28,10 +32,14 @@ export async function POST(req: Request) {
   const full = fullPassword();
   const half = halfPassword();
   const trial = trialPassword();
+  const launch = launchPassword();
 
-  let tier: "full" | "half" | "trial" | null = null;
+  let tier: "full" | "half" | "trial" | "launch" | null = null;
   let matched = "";
-  if (password === full) {
+  if (password === launch) {
+    tier = "launch";
+    matched = launch;
+  } else if (password === full) {
     tier = "full";
     matched = full;
   } else if (password === half) {

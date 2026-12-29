@@ -7,6 +7,9 @@ interface HeaderProps {
   bonusesTotal: number;
   lessonsWatched: number;
   lessonsTotal: number;
+  titleWhite?: string;
+  titleAccent?: string;
+  subtitle?: string;
 }
 
 export default function Header({
@@ -14,6 +17,9 @@ export default function Header({
   bonusesTotal,
   lessonsWatched,
   lessonsTotal,
+  titleWhite = "TIKTOK ",
+  titleAccent = "НА МАКСИМУМ",
+  subtitle = "Твій особистий центр управління курсом",
 }: HeaderProps) {
   const totalDone = bonusesCompleted + lessonsWatched;
   const totalItems = bonusesTotal + lessonsTotal;
@@ -38,14 +44,14 @@ export default function Header({
           </div>
 
           <h1 className="text-4xl md:text-6xl font-black tracking-tight mb-3">
-            <span className="text-white">TIKTOK </span>
+            <span className="text-white">{titleWhite}</span>
             <span style={{ background: "linear-gradient(135deg, #7C3AED, #EC4899)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>
-              НА МАКСИМУМ
+              {titleAccent}
             </span>
           </h1>
 
           <p className="text-gray-400 text-lg mb-8">
-            Твій особистий центр управління курсом
+            {subtitle}
           </p>
         </motion.div>
 

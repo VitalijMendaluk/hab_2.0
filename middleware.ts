@@ -8,6 +8,7 @@ import type { NextRequest } from "next/server";
 const FALLBACK_FULL = "tiktok2026";
 const FALLBACK_HALF = "tiktok50";
 const FALLBACK_TRIAL = "tiktoktrial";
+const FALLBACK_LAUNCH = "zapusk2027";
 
 function fullPassword(): string {
   return process.env.SITE_PASSWORD_FULL || process.env.SITE_PASSWORD || FALLBACK_FULL;
@@ -17,6 +18,9 @@ function halfPassword(): string {
 }
 function trialPassword(): string {
   return process.env.SITE_PASSWORD_TRIAL || FALLBACK_TRIAL;
+}
+function launchPassword(): string {
+  return process.env.SITE_PASSWORD_LAUNCH || FALLBACK_LAUNCH;
 }
 
 // SHA-256 у форматі hex (працює на Edge через Web Crypto).
@@ -29,15 +33,16 @@ async function sha256(text: string): Promise<string> {
 }
 
 export async function middleware(req: NextRequest) {
-  const [fullHash, halfHash, trialHash] = await Promise.all([
+  const [fullHash, halfHash, trialHash, launchHash] = await Promise.all([
     sha256(fullPassword()),
     sha256(halfPassword()),
     sha256(trialPassword()),
+    sha256(launchPassword()),
   ]);
   const cookie = req.cookies.get("hub_auth")?.value;
 
-  // Пускаємо, якщо cookie збігається з будь-яким із трьох паролів.
-  if (cookie && (cookie === fullHash || cookie === halfHash || cookie === trialHash)) {
+  // Пускаємо, якщо cookie збігається з будь-яким із паролів.
+  if (cookie && (cookie === fullHash || cookie === halfHash || cookie === trialHash || cookie === launchHash)) {
     return NextResponse.next();
   }
 
