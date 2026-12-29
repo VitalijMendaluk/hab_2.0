@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Map, Video, BookOpen, Camera, MessageCircle, FolderOpen, Presentation, Sparkles, CheckSquare, Flame, AlertTriangle, ChevronDown, Lock, Rocket } from "lucide-react";
+import { Map, Video, BookOpen, Camera, MessageCircle, FolderOpen, Presentation, Sparkles, CheckSquare, Flame, AlertTriangle, ChevronDown, Lock, Rocket, Gift } from "lucide-react";
 import Header from "@/components/Header";
 import StepCard from "@/components/StepCard";
 import LessonAccordion from "@/components/LessonAccordion";
@@ -131,9 +131,29 @@ export default function HubClient({ tier }: { tier: Tier }) {
   const extraLocked = isExtraLocked(tier);
   const isLaunch = tier === "launch";
 
+  // Банер-подарунок (лише на рівні launch): підкреслює, що курс TikTok відкрито бонусом.
+  const launchGift = (
+    <motion.div
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5 }}
+      className="rounded-2xl border border-amber-500/25 px-5 py-4 flex items-center gap-4"
+      style={{ background: "linear-gradient(135deg, #F59E0B14, #EC489914)" }}
+    >
+      <div className="shrink-0 w-11 h-11 rounded-xl flex items-center justify-center"
+        style={{ background: "linear-gradient(135deg, #F59E0B, #EC4899)" }}>
+        <Gift className="w-5 h-5 text-white" />
+      </div>
+      <div className="min-w-0">
+        <p className="text-white font-semibold text-sm leading-snug">🎁 Бонусом тобі відкрито увесь курс «TikTok на максимум»</p>
+        <p className="text-gray-400 text-xs mt-0.5">Усі 24 TikTok-уроки, 15 уроків реклами, бонуси й матеріали — нижче під секцією «Запуск».</p>
+      </div>
+    </motion.div>
+  );
+
   // Секція «Запуск» — повноцінні уроки-акордеони (видно лише на рівні launch).
   const launchSection = (
-    <section>
+    <section id="launch-start" className="scroll-mt-6">
       <motion.div
         initial={{ opacity: 0, x: -20 }}
         animate={{ opacity: 1, x: 0 }}
@@ -248,12 +268,14 @@ export default function HubClient({ tier }: { tier: Tier }) {
         lessonsTotal={LESSONS.length + ADS_LESSONS.length + (isLaunch ? LAUNCH_LESSONS.length : 0)}
         titleWhite={isLaunch ? "ЗАПУСК ТВОГО " : "TIKTOK "}
         titleAccent={isLaunch ? "ОНЛАЙН-ПРОДУКТУ" : "НА МАКСИМУМ"}
-        subtitle={isLaunch ? "Твій центр запуску онлайн-продукту" : "Твій особистий центр управління курсом"}
+        subtitle={isLaunch ? "Усе, щоб запустити власний онлайн-продукт з нуля — від платформи до першого продажу" : "Твій особистий центр управління курсом"}
+        isLaunch={isLaunch}
       />
 
       <div className="max-w-6xl mx-auto px-4 pb-20 space-y-16">
 
         {/* ── Запуск (вгорі, лише для рівня launch) ── */}
+        {isLaunch && launchGift}
         {isLaunch && launchSection}
 
         {/* ── Lessons ── */}
