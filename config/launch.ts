@@ -12,8 +12,9 @@
 import type { Lesson } from "@/config/lessons";
 
 export const LAUNCH_LESSONS: Lesson[] = [
-  { title: "Як користуватись платформою", youtube: "" },
-  { title: "З чого почати запуск", youtube: "" },
-  { title: "Візи та організаційні питання", youtube: "" },
-  { title: "Покроковий план запуску", youtube: "" },
+  { title: "Створення каналу YouTube", youtube: "https://youtu.be/SKASKjX4JkY" },
+  { title: "Як додавати уроки на платформу", youtube: "https://youtu.be/LVThOqIdp7k" },
+  { title: "Створення паролів", youtube: "https://youtu.be/zfQRL08w8RM" },
+  { title: "Додавання бонусів + Зміна стилю платформи", youtube: "https://youtu.be/kqOZxknlebo" },
+  { title: "Як вносити оплату в CRM", youtube: "https://youtu.be/VrCgPesqMXo" },
 ];
